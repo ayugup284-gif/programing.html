@@ -1,0 +1,82 @@
+<Doctype html lang="en">
+<head>
+  <title>ABC College Admission</title>
+  <style>
+    header, footer {
+      background-color: #1a237e;
+      color: white;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main">Skip to main content</a>
+
+  <header>
+    <h1>ABC College Admission 2026</h1>
+  </header>
+
+  <main id="main">
+    <section>
+      <h2>Courses and Fees</h2>
+      <table border="1">
+        <caption>Available Courses</caption>
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Seats</th>
+            <th>Fees</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>B.Tech CSE</td>
+            <td>120</td>
+            <td>&#8377;90,000</td>
+          </tr>
+          <tr>
+            <td>BCA</td>
+            <td>60</td>
+            <td>&#8377;45,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <form action="submit.php" method="post">
+      <fieldset>
+        <legend>Application Form</legend>
+
+        <p>
+          <label for="name">Name:</label><br>
+          <input type="text" id="name" required>
+        </p>
+
+        <p>
+          <label for="email">Email:</label><br>
+          <input type="email" id="email" required>
+        </p>
+
+        <p>
+          <label for="course">Course:</label><br>
+          <select id="course">
+            <option>B.Tech CSE</option>
+            <option>BCA</option>
+          </select>
+        </p>
+
+        <p>
+          <label for="stmt">Statement:</label><br>
+          <textarea id="stmt" rows="4" cols="50"></textarea>
+        </p>
+
+        <button type="submit">Apply</button>
+      </fieldset>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 ABC College</p>
+  </footer>
+</body>
+</html>
