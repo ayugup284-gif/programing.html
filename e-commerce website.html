@@ -1,0 +1,164 @@
+<doctype html>
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bold Bazaar</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f7f6f3; --card:#fff; --ink:#17123f; --blue:#14213d; --pink:#d6336c; --yellow:#fca311; --mint:#8fd6bd; }
+html { scroll-behavior: smooth; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.5 "DM Sans", sans-serif; counter-reset: items total; }
+h1, h2, h3, .logo { font-family: "Bricolage Grotesque", sans-serif; line-height: 1.05; }
+a { color: inherit; }
+
+header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 16px 5%; background: var(--blue); color: #fff; }
+.logo { font-size: 1.7rem; }
+nav a { margin-left: 18px; font-weight: 700; text-decoration: none; }
+
+.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; align-items: center; background: var(--blue); color: #fff; padding: 50px 5%; }
+.hero h1 { font-size: clamp(3rem, 8vw, 6rem); }
+.hero p { margin: 18px 0 28px; font-size: 1.2rem; }
+.hero img { width: 100%; max-width: 520px; border-radius: 12px; justify-self: end; }
+.strip { background: var(--pink); color: #fff; font-weight: 700; text-align: center; padding: 12px; }
+
+.btn { display: inline-block; background: var(--yellow); color: var(--ink); font: 700 1rem "DM Sans", sans-serif; padding: 13px 26px; border: 0; border-radius: 8px; cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.1); }
+.switch { position: fixed; opacity: 0; pointer-events: none; }
+
+main { padding: 50px 5%; }
+h2 { font-size: 2.6rem; margin-bottom: 20px; }
+.filters label { display: inline-block; padding: 8px 20px; margin: 0 8px 10px 0; border: 2px solid var(--ink); border-radius: 8px; font-weight: 700; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px; margin-top: 20px; }
+.card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(20,33,61,.14); transition: transform .2s; }
+.card:hover { transform: translateY(-6px); }
+.pic { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.info { padding: 18px; }
+.price { font-size: 1.3rem; font-weight: 700; margin: 6px 0 14px; }
+.add { display: block; text-align: center; }
+.add::after { content: "Add to bag"; }
+
+#bag { margin: 0 5% 50px; padding: 28px; background: var(--card); border-radius: 12px; }
+.line { display: none; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ccc; }
+.line label { cursor: pointer; color: var(--pink); font-weight: 700; }
+.total { font-size: 1.8rem; font-weight: 700; margin: 18px 0; }
+.total::after { content: "₹" counter(total); }
+.actions { display: none; gap: 16px; flex-wrap: wrap; }
+.float { position: fixed; right: 18px; bottom: 18px; z-index: 5; }
+.float::after { content: " (" counter(items) ")"; }
+
+/* Cart counting */
+.item:checked { counter-increment: items 1 total var(--price); }
+body:has(.item:checked) .empty { display: none; }
+body:has(.item:checked) .actions { display: flex; }
+
+/* Show chosen items in the bag */
+body:has(#p1:checked) .l1, body:has(#p2:checked) .l2, body:has(#p3:checked) .l3,
+body:has(#p4:checked) .l4, body:has(#p5:checked) .l5, body:has(#p6:checked) .l6 { display: flex; }
+
+/* Change button after adding */
+body:has(#p1:checked) .add[for=p1], body:has(#p2:checked) .add[for=p2], body:has(#p3:checked) .add[for=p3],
+body:has(#p4:checked) .add[for=p4], body:has(#p5:checked) .add[for=p5], body:has(#p6:checked) .add[for=p6] { background: var(--mint); }
+body:has(#p1:checked) .add[for=p1]::after, body:has(#p2:checked) .add[for=p2]::after, body:has(#p3:checked) .add[for=p3]::after,
+body:has(#p4:checked) .add[for=p4]::after, body:has(#p5:checked) .add[for=p5]::after, body:has(#p6:checked) .add[for=p6]::after { content: "Added ✓"; }
+
+/* Filters */
+body:has(#fashion:checked) .card:not(.fashion), body:has(#home:checked) .card:not(.home) { display: none; }
+body:has(#all:checked) label[for=all], body:has(#fashion:checked) label[for=fashion], body:has(#home:checked) label[for=home] { background: var(--ink); color: #fff; }
+
+/* Order popup */
+#done { display: none; position: fixed; inset: 0; z-index: 9; background: rgba(16,12,46,.85); place-items: center; padding: 20px; }
+#done:target { display: grid; }
+#done div { background: var(--yellow); padding: 40px; border-radius: 12px; text-align: center; }
+#done a { display: inline-block; margin-top: 18px; font-weight: 700; }
+footer { background: var(--ink); color: #fff; text-align: center; padding: 30px; }
+</style>
+</head>
+<body>
+<form>
+  <input class="switch" type="radio" name="cat" id="all" checked>
+  <input class="switch" type="radio" name="cat" id="fashion">
+  <input class="switch" type="radio" name="cat" id="home">
+  <input class="switch item" type="checkbox" id="p1" style="--price:799">
+  <input class="switch item" type="checkbox" id="p2" style="--price:2999">
+  <input class="switch item" type="checkbox" id="p3" style="--price:2499">
+  <input class="switch item" type="checkbox" id="p4" style="--price:399">
+  <input class="switch item" type="checkbox" id="p5" style="--price:599">
+  <input class="switch item" type="checkbox" id="p6" style="--price:499">
+
+  <header>
+    <div class="logo">Bold Bazaar</div>
+    <nav><a href="#shop">Shop</a><a href="#bag">Bag</a></nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Wear it bold.</h1>
+      <p>Everyday fashion and home pieces, chosen with care.</p>
+      <a class="btn" href="#shop">Shop now</a>
+    </div>
+    <img src="https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/main/src/frontend/static/img/products/loafers.jpg" alt="Suede loafers">
+  </section>
+  <div class="strip">Free delivery on every order</div>
+
+  <main id="shop">
+    <h2>Pick your favourites</h2>
+    <div class="filters">
+      <label for="all">All</label>
+      <label for="fashion">Fashion</label>
+      <label for="home">Home</label>
+    </div>
+    <div class="grid">
+      <article class="card fashion">
+        <img class="pic" src="https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/main/src/frontend/static/img/products/sunglasses.jpg" alt="Sunglasses">
+        <div class="info"><h3>Aviator sunglasses</h3><p class="price">₹799</p><label class="btn add" for="p1"></label></div>
+      </article>
+      <article class="card fashion">
+        <img class="pic" src="https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/main/src/frontend/static/img/products/watch.jpg" alt="Watch">
+        <div class="info"><h3>Gold mesh watch</h3><p class="price">₹2999</p><label class="btn add" for="p2"></label></div>
+      </article>
+      <article class="card fashion">
+        <img class="pic" src="https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/main/src/frontend/static/img/products/loafers.jpg" alt="Loafers">
+        <div class="info"><h3>Suede loafers</h3><p class="price">₹2499</p><label class="btn add" for="p3"></label></div>
+      </article>
+      <article class="card home">
+        <img class="pic" src="https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/main/src/frontend/static/img/products/mug.jpg" alt="Mug">
+        <div class="info"><h3>Two-tone mug</h3><p class="price">₹399</p><label class="btn add" for="p4"></label></div>
+      </article>
+      <article class="card home">
+        <img class="pic" src="https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/main/src/frontend/static/img/products/candle-holder.jpg" alt="Candle holder">
+        <div class="info"><h3>Metal candle holder</h3><p class="price">₹599</p><label class="btn add" for="p5"></label></div>
+      </article>
+      <article class="card fashion">
+        <img class="pic" src="https://raw.githubusercontent.com/GoogleCloudPlatform/microservices-demo/main/src/frontend/static/img/products/tank-top.jpg" alt="Tank top">
+        <div class="info"><h3>Black tank top</h3><p class="price">₹499</p><label class="btn add" for="p6"></label></div>
+      </article>
+    </div>
+  </main>
+
+  <section id="bag">
+    <h2>Your bag</h2>
+    <p class="empty">Your bag is empty.</p>
+    <div class="line l1"><span>Aviator sunglasses, ₹799</span><label for="p1">Remove</label></div>
+    <div class="line l2"><span>Gold mesh watch, ₹2999</span><label for="p2">Remove</label></div>
+    <div class="line l3"><span>Suede loafers, ₹2499</span><label for="p3">Remove</label></div>
+    <div class="line l4"><span>Two-tone mug, ₹399</span><label for="p4">Remove</label></div>
+    <div class="line l5"><span>Metal candle holder, ₹599</span><label for="p5">Remove</label></div>
+    <div class="line l6"><span>Black tank top, ₹499</span><label for="p6">Remove</label></div>
+    <p class="total">Total: </p>
+    <div class="actions">
+      <a class="btn" href="#done">Place order</a>
+      <button class="btn" type="reset">Empty bag</button>
+    </div>
+  </section>
+  <a class="btn float" href="#bag">Bag</a>
+</form>
+
+<div id="done">
+  <div><h2>Order placed!</h2><p>This is a demo store, so no money was taken.</p><a href="#shop">Keep shopping</a></div>
+</div>
+<footer>Bold Bazaar. Photos from Google's Online Boutique demo (Apache 2.0).</footer>
+</body>
+</html>
